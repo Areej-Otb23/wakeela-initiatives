@@ -975,19 +975,19 @@ $('#cf').addEventListener('submit',e=>{e.preventDefault();const v=$('#ci').value
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});
 addEventListener('hashchange',()=>{const v=S.view,c=S.cur;fromHash();if(v!==S.view||c!==S.cur)render()});
 const _go=go;go=function(v,p){if(!S.mode)return;_go(v,p)};
-fromHash();init();
-}
-</script>
-<script>
 {const T=setInterval(()=>{if(!S.mode||!(document.querySelector('[data-a=saveorg]')||S.org))return;clearInterval(T);
  S.org={school:'المتوسطة النموذجية للبنات',entity:'وزارة التعليم',country:'المملكة العربية السعودية',region:'الإدارة العامة للتعليم بمنطقة الرياض',year:'1447هـ',term:'الأول',officer:'نورة القحطاني',title:'وكيلة شؤون الطالبات',manager:'سارة الدوسري'};
  const i=norm({id:'t1',name:'القراءة الماتعة لتعزيز مهارات الفهم القرائي',executor:'أ. هيا العتيبي',team:'1- نوف الشهري (معلمة لغتي)\nالمعلمة: ريم الحربي\nمعلمات اللغة العربية\nهيا العتيبي\nالدكتورة سارة بنت عبدالرحمن بن محمد آل سليمان - مشرفة',supervisor:'مديرة المدرسة'});
  S.inis=[i];S.cur=i.id;go('certs')},150);
- window.saveFile=async(name,blob)=>{const o=document.createElement('div');o.id='pdfout';o.style.cssText='position:fixed;inset:0;z-index:99999;overflow:auto;background:#555;padding:10px';document.body.appendChild(o);
+ saveFile=async(name,blob)=>{const o=document.createElement('div');o.id='pdfout';o.style.cssText='position:fixed;inset:0;z-index:99999;overflow:auto;background:#555;padding:10px';document.body.appendChild(o);
   try{const buf=new Uint8Array(await blob.arrayBuffer());if(!/\.pdf$/.test(name)){o.textContent='FILE '+name+' '+buf.length;return}
    const pdf=await pdfjsLib.getDocument({data:buf,isEvalSupported:false}).promise;const h=document.createElement('h3');h.style.color='#fff';h.id='pdfinfo';o.appendChild(h);let info='PAGES='+pdf.numPages;
    for(let k=1;k<=pdf.numPages;k++){const pg=await pdf.getPage(k),vp=pg.getViewport({scale:.6}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;c.style.cssText='display:block;margin:8px auto;background:#fff';o.appendChild(c);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;info+=' | p'+k+' '+Math.round(pg.view[2])+'x'+Math.round(pg.view[3])}
    h.textContent=info}catch(e){o.textContent='ERR '+e}}}
+
+fromHash();init();
+}
 </script>
+
 </body>
 </html>
