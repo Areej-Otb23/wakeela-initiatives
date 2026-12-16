@@ -979,7 +979,7 @@ fromHash();init();
 }
 </script>
 <script>
-{const T=setInterval(()=>{if(!S.mode)return;clearInterval(T);
+{const T=setInterval(()=>{if(!S.mode||!(document.querySelector('[data-a=saveorg]')||S.org))return;clearInterval(T);
  S.org={school:'المتوسطة النموذجية للبنات',entity:'وزارة التعليم',country:'المملكة العربية السعودية',region:'الإدارة العامة للتعليم بمنطقة الرياض',year:'1447هـ',term:'الأول',officer:'نورة القحطاني',title:'وكيلة شؤون الطالبات',manager:'سارة الدوسري'};
  const i=norm({id:'t1',name:'القراءة الماتعة لتعزيز مهارات الفهم القرائي',executor:'أ. هيا العتيبي',team:'1- نوف الشهري (معلمة لغتي)\nالمعلمة: ريم الحربي\nمعلمات اللغة العربية\nهيا العتيبي\nالدكتورة سارة بنت عبدالرحمن بن محمد آل سليمان - مشرفة',supervisor:'مديرة المدرسة'});
  S.inis=[i];S.cur=i.id;go('certs')},150);
