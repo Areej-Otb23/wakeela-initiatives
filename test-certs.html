@@ -736,8 +736,8 @@ function certList(i){const c=certCfg(i);return c.names.split('\n').map(x=>x.trim
 function certText(i,p,html){const o=S.org||{},c=certCfg(i);let t=c.text;
  if(!String(o.term||'').trim())t=t.replace(/الفصل الدراسي\s*\{الفصل\}\s*لل(?=عام)/,'ال').replace(/\s*\{الفصل\}/g,'');
  if(!String(o.year||'').trim())t=t.replace(/\s*(خلال\s+)?(ال|لل)عام الدراسي\s*\{العام\}/,'').replace(/\s*\{العام\}/g,'');
- const E=html?esc:String,B=v=>html?'<b>'+v+'</b>':v;
- return E(t).replace(/\{الاسم\}/g,html?'<b style="font-size:'+(p.n.length>28?24:30)+'px;color:#0b6e63">'+esc(p.n)+'</b>':p.n).replace(/\{اللقب\}/g,E(p.t)).replace(/\{المبادرة\}/g,B(E(i.name||''))).replace(/\{المدرسة\}/g,E(o.school||o.entity||'')).replace(/\{الفصل\}/g,E(o.term||'')).replace(/\{العام\}/g,E(o.year||'')).replace(/\s+،/g,'،').replace(/\n/g,html?'<br>':'\n')}
+ const R=html===2;if(R)html=false;const E=html?esc:String,B=v=>html?'<b>'+v+'</b>':R?'\u0003'+v+'\u0004':v;
+ return E(t).replace(/\{الاسم\}/g,html?'<b style="font-size:'+(p.n.length>28?24:30)+'px;color:#0b6e63">'+esc(p.n)+'</b>':R?'\u0001'+p.n+'\u0002':p.n).replace(/\{اللقب\}/g,E(p.t)).replace(/\{المبادرة\}/g,B(E(i.name||''))).replace(/\{المدرسة\}/g,E(o.school||o.entity||'')).replace(/\{الفصل\}/g,E(o.term||'')).replace(/\{العام\}/g,E(o.year||'')).replace(/\s+،/g,'،').replace(/\n/g,html?'<br>':'\n')}
 function certHead(o){return [o.country,o.entity,o.region,o.school].filter(x=>String(x||'').trim()).map(esc).join('<br>')}
 function certSig(v,word){const[a,b]=String(v||'').split('|').map(x=>(x||'').trim());if(!a&&!b)return word?'<td style="border:none;width:50%"></td>':'<td style="border:0;width:50%"></td>';
  return `<td style="border:${word?'none':'0'};text-align:center;width:50%;padding-top:6px;font-size:${word?'13pt':'17px'};line-height:1.8"><b>${esc(a)}</b><br>${esc(b)}<br>التوقيع: ....................</td>`}
@@ -755,11 +755,42 @@ function certWordHTML(i){const o=S.org||{},c=certCfg(i),d=hijri(),N=certList(i),
 <p dir="rtl" style="text-align:center;font-size:16pt;line-height:200%;margin:0 0 20pt">${certText(i,p,true).replace(/font-size:\d+px/,'font-size:20pt')}</p>
 <table dir="rtl" width="100%" style="border-collapse:collapse"><tr>${certSig(c.s1,1)}${certSig(c.s2,1)}</tr></table>${d?`<p dir="rtl" style="text-align:center;font-size:10pt;color:#555">تحريراً في ${esc(d)} هـ</p>`:''}</td></tr></table>`).join('')+'</div>'}
 const certFile=i=>'شهادات شكر - '+String(i.name||'').replace(/[\\/:*?"<>|#&']/g,'').slice(0,60);
-async function certPDF(i,b){busy(b,true);const host=document.createElement('div');host.style.cssText='position:fixed;top:0;left:-20000px;width:'+CW+'px';host.innerHTML=certHTML(i);document.body.appendChild(host);
- try{const H=await loadH2P();try{await document.fonts.ready}catch(e){}const P=[...host.querySelectorAll('.cert')];if(!P.length)throw 0;
-  const opt={margin:0,image:{type:'jpeg',quality:.95},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'landscape'}};
-  let w=H().set(opt).from(P[0]).toPdf();for(const p of P.slice(1))w=w.get('pdf').then(pdf=>{pdf.addPage()}).from(p).toContainer().toCanvas().toPdf();
-  const blob=await w.outputPdf('blob');await saveFile(certFile(i)+'.pdf',blob)}catch(e){toast('تعذر إنشاء PDF، جرّبي زر الطباعة')}host.remove();busy(b,false)}
+const CF="'IBM Plex Sans Arabic',Tahoma,sans-serif";
+function certImg(src){return new Promise(r=>{if(!src)return r(null);const m=new Image();m.onload=()=>r(m);m.onerror=()=>r(null);m.src=src})}
+/* PDF pages are drawn on canvas with the browser's own Arabic shaping (html2canvas breaks Arabic word spacing) */
+function certDraw(i,p,logo,k){const o=S.org||{},c=certCfg(i),d=hijri(),cv=document.createElement('canvas');cv.width=CW*k;cv.height=CH*k;
+ const x=cv.getContext('2d');x.scale(k,k);x.fillStyle='#fff';x.fillRect(0,0,CW,CH);x.direction='rtl';x.textBaseline='middle';
+ const F=(s,w)=>x.font=(w||400)+' '+s+'px '+CF,T=(t,X,Y,al)=>{x.textAlign=al||'center';x.fillText(t,X,Y)};
+ x.strokeStyle='#0b6e63';x.lineWidth=6;x.strokeRect(21,21,CW-42,CH-42);x.strokeStyle='#17a89b';x.lineWidth=1.5;x.strokeRect(31.75,31.75,CW-63.5,CH-63.5);
+ x.fillStyle='#17a89b';[[32,32],[CW-32,32],[32,CH-32],[CW-32,CH-32]].forEach(([a,b])=>{x.save();x.translate(a,b);x.rotate(Math.PI/4);x.fillRect(-7,-7,14,14);x.restore()});
+ const L=92.5,Rt=CW-92.5,MW=Rt-L,MX=CW/2;let y=54.5;
+ const hd=[o.country,o.entity,o.region,o.school].map(v=>String(v||'').trim()).filter(Boolean);x.fillStyle='#1a2b29';F(14);hd.forEach((t,j)=>T(t,Rt,y+11.9+j*23.8,'right'));
+ if(logo){const s=Math.min(220/logo.width,84/logo.height);x.drawImage(logo,MX-logo.width*s/2,y,logo.width*s,logo.height*s)}
+ y+=Math.max(84,hd.length*23.8)+6;F(50,700);x.fillStyle='#0b6e63';T('شهادة شكر وتقدير',MX,y+33);y+=70;x.fillStyle='#17a89b';x.fillRect(MX-90,y,180,3);y+=13;
+ const sigTop=CH-31-1.5-16-17-6-97.8;
+ /* body: runs -> words -> wrapped lines */
+ const n=certText(i,p,false).length,fs=n>430?17:n>350?19:n>270?21:23,lh=fs*2.05,raw=certText(i,p,2),lines=[];
+ const st=(nm,bd)=>nm?{f:'700 '+(p.n.length>28?24:30)+'px '+CF,c:'#0b6e63'}:{f:(bd?700:400)+' '+fs+'px '+CF,c:'#1a2b29'};
+ raw.split('\n').forEach(par=>{const words=[];let w=[],nm=0,bd=0,buf='';const push=()=>{if(buf)w.push({t:buf,...st(nm,bd)});buf=''};
+  for(const ch of par){if(ch==='\u0001'||ch==='\u0002'||ch==='\u0003'||ch==='\u0004'){push();if(ch==='\u0001')nm=1;else if(ch==='\u0002')nm=0;else if(ch==='\u0003')bd=1;else bd=0}else if(/\s/.test(ch)){push();if(w.length)words.push(w);w=[]}else buf+=ch}
+  push();if(w.length)words.push(w);
+  words.forEach(w=>{w.W=0;w.forEach(g=>{x.font=g.f;g.w=x.measureText(g.t).width;w.W+=g.w})});
+  x.font='400 '+fs+'px '+CF;const sp=x.measureText(' ').width;let ln=[],lw=0;
+  words.forEach(w=>{const add=(ln.length?sp:0)+w.W;if(ln.length&&lw+add>MW){lines.push({ws:ln,W:lw,sp});ln=[];lw=0}lw+=(ln.length?sp:0)+w.W;ln.push(w)});if(ln.length)lines.push({ws:ln,W:lw,sp})});
+ let by=y+Math.max(0,(sigTop-y-lines.length*lh)/2);
+ lines.forEach(l=>{let X=MX+l.W/2;const cy=by+lh/2;l.ws.forEach(w=>{w.forEach(g=>{x.font=g.f;x.fillStyle=g.c;T(g.t,X,cy,'right');X-=g.w});X-=l.sp});by+=lh});
+ /* signatures: first on the right */
+ [[c.s1,L+MW*.75],[c.s2,L+MW*.25]].forEach(([v,cx])=>{const[a,b]=String(v||'').split('|').map(z=>(z||'').trim());if(!a&&!b)return;x.fillStyle='#1a2b29';let yy=sigTop+6+15.3;
+  F(17,700);if(a)T(a,cx,yy);yy+=30.6;F(17);if(b)T(b,cx,yy);yy+=30.6;T('التوقيع: ....................',cx,yy)});
+ if(d){F(13);x.fillStyle='#555';T('تحريراً في '+d+' هـ',MX,CH-31-1.5-16-8.5)}
+ return cv}
+async function certPDF(i,b){busy(b,true);
+ try{const H=await loadH2P();try{await Promise.all(['400','700'].map(w=>document.fonts.load(w+' 20px "IBM Plex Sans Arabic"','شكر')));await document.fonts.ready}catch(e){}
+  const N=certList(i);if(!N.length)throw 0;const logo=await certImg((S.org||{}).logo);
+  let pdf;for(const p of N){const cv=certDraw(i,p,logo,2);
+   if(!pdf)pdf=await H().set({margin:0,image:{type:'jpeg',quality:.95},jsPDF:{unit:'mm',format:'a4',orientation:'landscape'}}).from(cv,'canvas').toPdf().get('pdf');
+   else{pdf.addPage('a4','landscape');pdf.addImage(cv.toDataURL('image/jpeg',.95),'JPEG',0,0,297,297*CH/CW)}}
+  await saveFile(certFile(i)+'.pdf',pdf.output('blob'))}catch(e){toast('تعذر إنشاء PDF، جرّبي زر الطباعة')}busy(b,false)}
 function certPrint(i){$('#cprint')?.remove();$('#cprint-css')?.remove();const z=document.createElement('div');z.id='cprint';z.innerHTML=certHTML(i);document.body.appendChild(z);
  const s=document.createElement('style');s.id='cprint-css';s.textContent='#cprint{display:none}@media print{@page{size:A4 landscape;margin:0}html,body{background:#fff!important}body>*:not(#cprint){display:none!important}#cprint{display:block}#cprint .cert{width:297mm!important;height:209mm!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}#cprint .cert:last-child{break-after:auto;page-break-after:auto}}';document.head.appendChild(s);
  const done=()=>{z.remove();s.remove();removeEventListener('afterprint',done)};addEventListener('afterprint',done);setTimeout(()=>window.print(),60)}
