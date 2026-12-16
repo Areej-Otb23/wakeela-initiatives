@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>اختبار شهادات الشكر</title><meta name="claude:search" content="صفحة اختبار داخلية لشهادات الشكر في منصة المبادرات ببيانات تجريبية.">
+<title>اختبار شهادات الشكر</title>
 <meta name="author" content="أريج العتيبي">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -726,7 +726,7 @@ const cnorm=s=>String(s).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/
 function certNames(i){const o=S.org||{},out=[],seen=new Set();
  const src=[i.executor,i.team,cnorm(i.supervisor||'')&&cnorm(i.supervisor||'')!==cnorm(o.manager||'')?i.supervisor:''];
  src.forEach(v=>String(v||'').split(/\n|،|,|؛|;/).forEach(x=>{x=x.replace(/^[\s\d٠-٩.\-•)*]+/,'').replace(/^[^:]{1,25}:\s*/,'').split(/\s+[-–—]\s+|\s*\(/)[0].trim();
-  const k=cnorm(x.replace(CTTL,''));if(!x||x.length<3||CROLE.test(x)||seen.has(k))return;seen.add(k);out.push(x)}));return out}
+  x=x.replace(/^(أ|ا)\s*[.\/]\s*/,'');const k=cnorm(x.replace(CTTL,''));if(!x||x.length<3||CROLE.test(x)||seen.has(k))return;seen.add(k);out.push(x)}));return out}
 const certLegacy=i=>[i.supervisor,...String(i.team||'').split(/\n|،|,/)].map(x=>String(x||'').replace(/^[\s\d.\-•)]+/,'').trim()).filter(Boolean).join('\n');
 function certCfg(i){const o=S.org||{};i.certs=i.certs||{};const c=i.certs,a=certNames(i).join('\n');
  if(c.names==null||c.names===c.lastAuto||(c.lastAuto==null&&c.names===certLegacy(i)))c.names=a;c.lastAuto=a;
@@ -737,15 +737,15 @@ function certText(i,p,html){const o=S.org||{},c=certCfg(i);let t=c.text;
  if(!String(o.term||'').trim())t=t.replace(/الفصل الدراسي\s*\{الفصل\}\s*لل(?=عام)/,'ال').replace(/\s*\{الفصل\}/g,'');
  if(!String(o.year||'').trim())t=t.replace(/\s*(خلال\s+)?(ال|لل)عام الدراسي\s*\{العام\}/,'').replace(/\s*\{العام\}/g,'');
  const E=html?esc:String,B=v=>html?'<b>'+v+'</b>':v;
- return E(t).replace(/\{الاسم\}/g,html?'<b style="font-size:'+(p.n.length>28?22:27)+'px;color:#0b6e63">'+esc(p.n)+'</b>':p.n).replace(/\{اللقب\}/g,E(p.t)).replace(/\{المبادرة\}/g,B(E(i.name||''))).replace(/\{المدرسة\}/g,E(o.school||o.entity||'')).replace(/\{الفصل\}/g,E(o.term||'')).replace(/\{العام\}/g,E(o.year||'')).replace(/\s+،/g,'،').replace(/\n/g,html?'<br>':'\n')}
+ return E(t).replace(/\{الاسم\}/g,html?'<b style="font-size:'+(p.n.length>28?24:30)+'px;color:#0b6e63">'+esc(p.n)+'</b>':p.n).replace(/\{اللقب\}/g,E(p.t)).replace(/\{المبادرة\}/g,B(E(i.name||''))).replace(/\{المدرسة\}/g,E(o.school||o.entity||'')).replace(/\{الفصل\}/g,E(o.term||'')).replace(/\{العام\}/g,E(o.year||'')).replace(/\s+،/g,'،').replace(/\n/g,html?'<br>':'\n')}
 function certHead(o){return [o.country,o.entity,o.region,o.school].filter(x=>String(x||'').trim()).map(esc).join('<br>')}
 function certSig(v,word){const[a,b]=String(v||'').split('|').map(x=>(x||'').trim());if(!a&&!b)return word?'<td style="border:none;width:50%"></td>':'<td style="border:0;width:50%"></td>';
  return `<td style="border:${word?'none':'0'};text-align:center;width:50%;padding-top:6px;font-size:${word?'13pt':'17px'};line-height:1.8"><b>${esc(a)}</b><br>${esc(b)}<br>التوقيع: ....................</td>`}
 function certHTML(i){const o=S.org||{},c=certCfg(i),d=hijri(),dot=(p)=>`<div style="position:absolute;${p};width:14px;height:14px;background:#17a89b;transform:rotate(45deg)"></div>`;
- return certList(i).map(p=>{const L=certText(i,p,false).length,fs=L>430?16:L>350?18:L>270?19.5:21;
+ return certList(i).map(p=>{const L=certText(i,p,false).length,fs=L>430?17:L>350?19:L>270?21:23;
  return `<div class="cert" style="width:${CW}px;height:${CH}px;padding:18px;box-sizing:border-box;background:#fff;color:#1a2b29;direction:rtl;font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;overflow:hidden;break-after:page;page-break-after:always"><div style="height:100%;border:6px solid #0b6e63;padding:7px;box-sizing:border-box"><div style="position:relative;height:100%;border:1.5px solid #17a89b;padding:22px 60px 16px;box-sizing:border-box;display:flex;flex-direction:column;text-align:center">${dot('top:-8px;right:-8px')}${dot('top:-8px;left:-8px')}${dot('bottom:-8px;right:-8px')}${dot('bottom:-8px;left:-8px')}
 <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;min-height:84px"><div style="flex:1;text-align:right;font-size:14px;line-height:1.7">${certHead(o)}</div><div style="flex:0 0 auto">${o.logo?`<img src="${esc(o.logo)}" alt="" style="height:84px;max-width:220px;object-fit:contain">`:''}</div><div style="flex:1"></div></div>
-<div style="font-size:46px;font-weight:700;color:#0b6e63;margin:6px 0 4px">شهادة شكر وتقدير</div><div style="width:180px;height:3px;background:#17a89b;margin:0 auto 10px"></div>
+<div style="font-size:50px;font-weight:700;color:#0b6e63;margin:6px 0 4px">شهادة شكر وتقدير</div><div style="width:180px;height:3px;background:#17a89b;margin:0 auto 10px"></div>
 <div style="flex:1;display:flex;align-items:center;justify-content:center"><div style="font-size:${fs}px;line-height:2.05">${certText(i,p,true)}</div></div>
 <table style="border:0;margin:0;width:100%;border-collapse:collapse"><tr>${certSig(c.s1)}${certSig(c.s2)}</tr></table>${d?`<div style="font-size:13px;color:#555;margin-top:6px">تحريراً في ${esc(d)} هـ</div>`:''}</div></div></div>`}).join('')}
 function certWordHTML(i){const o=S.org||{},c=certCfg(i),d=hijri(),N=certList(i),td='border:none;';
@@ -975,19 +975,18 @@ $('#cf').addEventListener('submit',e=>{e.preventDefault();const v=$('#ci').value
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});
 addEventListener('hashchange',()=>{const v=S.view,c=S.cur;fromHash();if(v!==S.view||c!==S.cur)render()});
 const _go=go;go=function(v,p){if(!S.mode)return;_go(v,p)};
-{const T=setInterval(()=>{if(!S.mode||!(document.querySelector('[data-a=saveorg]')||S.org))return;clearInterval(T);
+{const T=setInterval(()=>{if(!S.mode)return;clearInterval(T);
  S.org={school:'المتوسطة النموذجية للبنات',entity:'وزارة التعليم',country:'المملكة العربية السعودية',region:'الإدارة العامة للتعليم بمنطقة الرياض',year:'1447هـ',term:'الأول',officer:'نورة القحطاني',title:'وكيلة شؤون الطالبات',manager:'سارة الدوسري'};
  const i=norm({id:'t1',name:'القراءة الماتعة لتعزيز مهارات الفهم القرائي',executor:'أ. هيا العتيبي',team:'1- نوف الشهري (معلمة لغتي)\nالمعلمة: ريم الحربي\nمعلمات اللغة العربية\nهيا العتيبي\nالدكتورة سارة بنت عبدالرحمن بن محمد آل سليمان - مشرفة',supervisor:'مديرة المدرسة'});
  S.inis=[i];S.cur=i.id;go('certs')},150);
  saveFile=async(name,blob)=>{const o=document.createElement('div');o.id='pdfout';o.style.cssText='position:fixed;inset:0;z-index:99999;overflow:auto;background:#555;padding:10px';document.body.appendChild(o);
   try{const buf=new Uint8Array(await blob.arrayBuffer());if(!/\.pdf$/.test(name)){o.textContent='FILE '+name+' '+buf.length;return}
-   const pdf=await pdfjsLib.getDocument({data:buf,isEvalSupported:false}).promise;const h=document.createElement('h3');h.style.color='#fff';h.id='pdfinfo';o.appendChild(h);let info='PAGES='+pdf.numPages;
+   const L=window.pdfjsLib;if(!L.GlobalWorkerOptions.workerSrc)L.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([document.getElementById('pdfw').textContent],{type:'text/javascript'}));const pdf=await L.getDocument({data:buf,isEvalSupported:false}).promise;const h=document.createElement('h3');h.style.color='#fff';h.id='pdfinfo';o.appendChild(h);let info='PAGES='+pdf.numPages;
    for(let k=1;k<=pdf.numPages;k++){const pg=await pdf.getPage(k),vp=pg.getViewport({scale:.6}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;c.style.cssText='display:block;margin:8px auto;background:#fff';o.appendChild(c);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;info+=' | p'+k+' '+Math.round(pg.view[2])+'x'+Math.round(pg.view[3])}
    h.textContent=info}catch(e){o.textContent='ERR '+e}}}
 
 fromHash();init();
 }
 </script>
-
 </body>
 </html>
