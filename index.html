@@ -719,22 +719,63 @@ function excelBlob(html){return new Blob(['﻿<html xmlns:x="urn:schemas-microso
 
 /* ---------- certificates for implementers ---------- */
 const CDEF='يسرّ إدارة {المدرسة} أن تتقدم بالشكر والتقدير إلى {اللقب} / {الاسم}\nنظير جهودها المتميزة وإسهامها الفاعل في تنفيذ مبادرة «{المبادرة}»\nخلال الفصل الدراسي {الفصل} للعام الدراسي {العام}، سائلين الله لها دوام التوفيق والسداد.';
-function certCfg(i){const o=S.org||{};i.certs=i.certs||{};const c=i.certs;if(c.names==null)c.names=[i.supervisor,...String(i.team||'').split(/\n|،|,/)].map(x=>String(x||'').replace(/^[\s\d.\-•)]+/,'').trim()).filter(Boolean).join('\n');if(c.text==null)c.text=CDEF;if(c.title==null)c.title='الأستاذة';if(c.s1==null)c.s1=o.officer?((o.title||'مسؤولة المبادرات')+'|'+o.officer):'';if(c.s2==null)c.s2=o.manager?('مديرة المدرسة|'+o.manager):'';return c}
-function certHTML(i){const o=S.org||{},c=certCfg(i),N=c.names.split('\n').map(x=>x.trim()).filter(Boolean);
- const fill=n=>esc(c.text).replace(/\{الاسم\}/g,'<b style="font-size:26px;color:#0b6e63">'+esc(n)+'</b>').replace(/\{اللقب\}/g,esc(c.title)).replace(/\{المبادرة\}/g,'<b>'+esc(i.name)+'</b>').replace(/\{المدرسة\}/g,esc(o.school||o.entity||'')).replace(/\{الفصل\}/g,esc(o.term||'')).replace(/\{العام\}/g,esc(o.year||'')).replace(/\n/g,'<br>');
- const sg=v=>{const[a,b]=String(v||'').split('|');return a||b?`<td style="border:0;text-align:center;width:50%;padding-top:10px"><b>${esc(a||'')}</b><br>${esc(b||'')}<br><br>التوقيع: ....................</td>`:'<td style="border:0"></td>'};
- return N.map(n=>`<div class="cert" style="height:770px;padding:22px;page-break-after:always;box-sizing:border-box;background:#fff"><div style="height:100%;border:8px double #0b6e63;outline:2px solid #17a89b;outline-offset:-18px;padding:30px 50px;display:flex;flex-direction:column;text-align:center;color:#1a2b29">
-<table style="border:0;margin:0"><tr><td style="border:0;text-align:right;width:33%;font-size:14px;line-height:1.7">${esc(o.country||'')}<br>${esc(o.entity||'')}<br>${esc(o.region||'')}<br>${esc(o.school||'')}</td><td style="border:0;text-align:center">${o.logo?`<img src="${esc(o.logo)}" alt="" style="height:80px">`:''}</td><td style="border:0;width:33%"></td></tr></table>
-<div style="font-size:44px;font-weight:700;color:#0b6e63;margin:14px 0 6px">شهادة شكر وتقدير</div><div style="width:160px;height:3px;background:#17a89b;margin:0 auto 26px"></div>
-<div style="font-size:21px;line-height:2.1;flex:1">${fill(n)}</div>
-<table style="border:0;margin:0"><tr>${sg(c.s1)}${sg(c.s2)}</tr></table><div style="font-size:13px;color:#555;margin-top:8px">${hijri()} هـ</div></div></div>`).join('')}
-function vCerts(){const i=byId(S.cur);if(!i)return vInis();const c=certCfg(i),n=c.names.split('\n').filter(x=>x.trim()).length;
- return `<div class="row"><button class="btn s" data-a="open" data-id="${i.id}">→ رجوع للمبادرة</button><button class="btn p" data-a="certpdf">تنزيل الشهادات PDF (${n})</button><button class="btn" data-a="certword">تنزيل Word</button></div>
+const CW=1120,CH=790;
+const CTTL=/^(أ\s*[.\/]|ا\s*\.|الأستاذة|الاستاذة|الأستاذ|الاستاذ|د\s*[.\/]|الدكتورة|الدكتور|المعلمة|المعلم)\s*\/?\s*/;
+const CROLE=/^(ال)?(مدير|مديرة|مديره|وكيل|وكيلة|وكيله|مشرف|مشرفة|مشرفه|إدارة|ادارة|فريق|جميع|كافة|طالبات|طلاب|معلمات|منسوبات|منسوبي|لجنة|قسم|وحدة|مسؤولة|مسؤول)(\s|$)/;
+const cnorm=s=>String(s).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\sً-ْـ]/g,'');
+function certNames(i){const o=S.org||{},out=[],seen=new Set();
+ const src=[i.executor,i.team,cnorm(i.supervisor||'')&&cnorm(i.supervisor||'')!==cnorm(o.manager||'')?i.supervisor:''];
+ src.forEach(v=>String(v||'').split(/\n|،|,|؛|;/).forEach(x=>{x=x.replace(/^[\s\d٠-٩.\-•)*]+/,'').replace(/^[^:]{1,25}:\s*/,'').split(/\s+[-–—]\s+|\s*\(/)[0].trim();
+  const k=cnorm(x.replace(CTTL,''));if(!x||x.length<3||CROLE.test(x)||seen.has(k))return;seen.add(k);out.push(x)}));return out}
+const certLegacy=i=>[i.supervisor,...String(i.team||'').split(/\n|،|,/)].map(x=>String(x||'').replace(/^[\s\d.\-•)]+/,'').trim()).filter(Boolean).join('\n');
+function certCfg(i){const o=S.org||{};i.certs=i.certs||{};const c=i.certs,a=certNames(i).join('\n');
+ if(c.names==null||c.names===c.lastAuto||(c.lastAuto==null&&c.names===certLegacy(i)))c.names=a;c.lastAuto=a;
+ if(c.text==null)c.text=CDEF;if(c.title==null)c.title='الأستاذة';if(c.s1==null)c.s1=o.officer?((o.title||'مسؤولة المبادرات')+'|'+o.officer):'';if(c.s2==null)c.s2=o.manager?('مديرة المدرسة|'+o.manager):'';return c}
+function certList(i){const c=certCfg(i);return c.names.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(CTTL);let t=c.title;
+ if(m){const w=m[1].replace(/\s/g,'');t=/^(أ|ا)[.\/]$/.test(w)?c.title:/^د[.\/]$/.test(w)?'الدكتورة':w.replace(/^الاستاذ/,'الأستاذ')}return{t,n:(m?x.slice(m[0].length):x).trim()||x}})}
+function certText(i,p,html){const o=S.org||{},c=certCfg(i);let t=c.text;
+ if(!String(o.term||'').trim())t=t.replace(/الفصل الدراسي\s*\{الفصل\}\s*لل(?=عام)/,'ال').replace(/\s*\{الفصل\}/g,'');
+ if(!String(o.year||'').trim())t=t.replace(/\s*(خلال\s+)?(ال|لل)عام الدراسي\s*\{العام\}/,'').replace(/\s*\{العام\}/g,'');
+ const E=html?esc:String,B=v=>html?'<b>'+v+'</b>':v;
+ return E(t).replace(/\{الاسم\}/g,html?'<b style="font-size:'+(p.n.length>28?22:27)+'px;color:#0b6e63">'+esc(p.n)+'</b>':p.n).replace(/\{اللقب\}/g,E(p.t)).replace(/\{المبادرة\}/g,B(E(i.name||''))).replace(/\{المدرسة\}/g,E(o.school||o.entity||'')).replace(/\{الفصل\}/g,E(o.term||'')).replace(/\{العام\}/g,E(o.year||'')).replace(/\s+،/g,'،').replace(/\n/g,html?'<br>':'\n')}
+function certHead(o){return [o.country,o.entity,o.region,o.school].filter(x=>String(x||'').trim()).map(esc).join('<br>')}
+function certSig(v,word){const[a,b]=String(v||'').split('|').map(x=>(x||'').trim());if(!a&&!b)return word?'<td style="border:none;width:50%"></td>':'<td style="border:0;width:50%"></td>';
+ return `<td style="border:${word?'none':'0'};text-align:center;width:50%;padding-top:6px;font-size:${word?'13pt':'17px'};line-height:1.8"><b>${esc(a)}</b><br>${esc(b)}<br>التوقيع: ....................</td>`}
+function certHTML(i){const o=S.org||{},c=certCfg(i),d=hijri(),dot=(p)=>`<div style="position:absolute;${p};width:14px;height:14px;background:#17a89b;transform:rotate(45deg)"></div>`;
+ return certList(i).map(p=>{const L=certText(i,p,false).length,fs=L>430?16:L>350?18:L>270?19.5:21;
+ return `<div class="cert" style="width:${CW}px;height:${CH}px;padding:18px;box-sizing:border-box;background:#fff;color:#1a2b29;direction:rtl;font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;overflow:hidden;break-after:page;page-break-after:always"><div style="height:100%;border:6px solid #0b6e63;padding:7px;box-sizing:border-box"><div style="position:relative;height:100%;border:1.5px solid #17a89b;padding:22px 60px 16px;box-sizing:border-box;display:flex;flex-direction:column;text-align:center">${dot('top:-8px;right:-8px')}${dot('top:-8px;left:-8px')}${dot('bottom:-8px;right:-8px')}${dot('bottom:-8px;left:-8px')}
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;min-height:84px"><div style="flex:1;text-align:right;font-size:14px;line-height:1.7">${certHead(o)}</div><div style="flex:0 0 auto">${o.logo?`<img src="${esc(o.logo)}" alt="" style="height:84px;max-width:220px;object-fit:contain">`:''}</div><div style="flex:1"></div></div>
+<div style="font-size:46px;font-weight:700;color:#0b6e63;margin:6px 0 4px">شهادة شكر وتقدير</div><div style="width:180px;height:3px;background:#17a89b;margin:0 auto 10px"></div>
+<div style="flex:1;display:flex;align-items:center;justify-content:center"><div style="font-size:${fs}px;line-height:2.05">${certText(i,p,true)}</div></div>
+<table style="border:0;margin:0;width:100%;border-collapse:collapse"><tr>${certSig(c.s1)}${certSig(c.s2)}</tr></table>${d?`<div style="font-size:13px;color:#555;margin-top:6px">تحريراً في ${esc(d)} هـ</div>`:''}</div></div></div>`}).join('')}
+function certWordHTML(i){const o=S.org||{},c=certCfg(i),d=hijri(),N=certList(i),td='border:none;';
+ return '<style>@page{size:29.7cm 21cm;margin:1cm}@page WordSection1{size:841.9pt 595.3pt;mso-page-orientation:landscape;margin:30pt}div.WordSection1{page:WordSection1}</style><div class="WordSection1">'+N.map((p,k)=>`${k?'<br clear="all" style="page-break-before:always">':''}<table dir="rtl" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr style="height:470pt"><td dir="rtl" style="border:4.5pt double #0b6e63;padding:18pt 40pt;text-align:center;vertical-align:top">
+<table dir="rtl" width="100%" style="border-collapse:collapse"><tr><td dir="rtl" style="${td}width:35%;text-align:right;font-size:11pt;vertical-align:top">${certHead(o)}</td><td style="${td}text-align:center">${o.logo?`<img src="${esc(o.logo)}" height="70" alt="">`:''}</td><td style="${td}width:35%"></td></tr></table>
+<p dir="rtl" style="text-align:center;font-size:32pt;font-weight:bold;color:#0b6e63;margin:10pt 0 14pt">شهادة شكر وتقدير</p>
+<p dir="rtl" style="text-align:center;font-size:16pt;line-height:200%;margin:0 0 20pt">${certText(i,p,true).replace(/font-size:\d+px/,'font-size:20pt')}</p>
+<table dir="rtl" width="100%" style="border-collapse:collapse"><tr>${certSig(c.s1,1)}${certSig(c.s2,1)}</tr></table>${d?`<p dir="rtl" style="text-align:center;font-size:10pt;color:#555">تحريراً في ${esc(d)} هـ</p>`:''}</td></tr></table>`).join('')+'</div>'}
+const certFile=i=>'شهادات شكر - '+String(i.name||'').replace(/[\\/:*?"<>|#&']/g,'').slice(0,60);
+async function certPDF(i,b){busy(b,true);const host=document.createElement('div');host.style.cssText='position:fixed;top:0;left:-20000px;width:'+CW+'px';host.innerHTML=certHTML(i);document.body.appendChild(host);
+ try{const H=await loadH2P();try{await document.fonts.ready}catch(e){}const P=[...host.querySelectorAll('.cert')];if(!P.length)throw 0;
+  const opt={margin:0,image:{type:'jpeg',quality:.95},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'landscape'}};
+  let w=H().set(opt).from(P[0]).toPdf();for(const p of P.slice(1))w=w.get('pdf').then(pdf=>{pdf.addPage()}).from(p).toContainer().toCanvas().toPdf();
+  const blob=await w.outputPdf('blob');await saveFile(certFile(i)+'.pdf',blob)}catch(e){toast('تعذر إنشاء PDF، جرّبي زر الطباعة')}host.remove();busy(b,false)}
+function certPrint(i){$('#cprint')?.remove();$('#cprint-css')?.remove();const z=document.createElement('div');z.id='cprint';z.innerHTML=certHTML(i);document.body.appendChild(z);
+ const s=document.createElement('style');s.id='cprint-css';s.textContent='#cprint{display:none}@media print{@page{size:A4 landscape;margin:0}html,body{background:#fff!important}body>*:not(#cprint){display:none!important}#cprint{display:block}#cprint .cert{width:297mm!important;height:209mm!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}#cprint .cert:last-child{break-after:auto;page-break-after:auto}}';document.head.appendChild(s);
+ const done=()=>{z.remove();s.remove();removeEventListener('afterprint',done)};addEventListener('afterprint',done);setTimeout(()=>window.print(),60)}
+function fitCerts(){const b=$('#certs'),w=b&&b.firstElementChild;if(!w)return;const k=Math.min(1,(b.clientWidth||CW)/CW);w.style.transform='scale('+k+')';b.style.height=Math.ceil(w.scrollHeight*k)+'px'}
+addEventListener('resize',()=>{if(S.view==='certs')fitCerts()});
+function vCerts(){const i=byId(S.cur);if(!i)return vInis();const c=certCfg(i),n=certList(i).length,dis=n?'':' disabled';
+ setTimeout(fitCerts,0);
+ return `<div class="row"><button class="btn s" data-a="open" data-id="${i.id}">→ رجوع للمبادرة</button><button class="btn p" data-a="certpdf"${dis}>تنزيل الشهادات PDF (${n})</button><button class="btn" data-a="certprint"${dis}>طباعة</button><button class="btn" data-a="certword"${dis}>تنزيل Word</button></div>
 <h2 class="sec">شهادات الشكر للمنفذات — ${esc(i.name)}</h2>
-<div class="card"><div class="fg"><div><label class="f" for="ce_n">الأسماء (اسم في كل سطر)</label><textarea id="ce_n" data-ce="names" style="min-height:150px">${esc(c.names)}</textarea></div>
+<div class="card"><div class="fg"><div><label class="f" for="ce_n">الأسماء (اسم في كل سطر)</label><textarea id="ce_n" data-ce="names" style="min-height:150px">${esc(c.names)}</textarea><p class="note">تُعبّأ تلقائياً من «اسم المنفّذة» و«فريق العمل» في بطاقة المبادرة. لقبٌ مختلف لاسم معيّن: اكتبيه قبله، مثل: الدكتورة سارة. <button class="btn s" data-a="certnames">تحديث الأسماء من بيانات المبادرة</button></p></div>
 <div><label class="f" for="ce_t">اللقب قبل الاسم</label><input id="ce_t" data-ce="title" value="${esc(c.title)}"><label class="f" for="ce_s1">التوقيع الأول (المسمى|الاسم)</label><input id="ce_s1" data-ce="s1" value="${esc(c.s1)}"><label class="f" for="ce_s2">التوقيع الثاني (المسمى|الاسم)</label><input id="ce_s2" data-ce="s2" value="${esc(c.s2)}"></div>
-<div style="grid-column:1/-1"><label class="f" for="ce_x">نص الشهادة</label><textarea id="ce_x" data-ce="text">${esc(c.text)}</textarea><p class="note">الكلمات بين القوسين تُستبدل تلقائياً: {الاسم} {اللقب} {المبادرة} {المدرسة} {الفصل} {العام}. <button class="btn s" data-a="certreset">استعادة النص الأصلي</button></p></div></div></div>
-<p class="note sec">معاينة (شهادة لكل اسم):</p><div id="certs" style="overflow-x:auto"><div style="width:1100px;transform-origin:top right">${certHTML(i)}</div></div>`}
+<div style="grid-column:1/-1"><label class="f" for="ce_x">نص الشهادة</label><textarea id="ce_x" data-ce="text">${esc(c.text)}</textarea><p class="note">الكلمات بين القوسين تُستبدل تلقائياً: {الاسم} {اللقب} {المبادرة} {المدرسة} {الفصل} {العام}. الشعار وبيانات المدرسة تُؤخذ من الإعدادات. <button class="btn s" data-a="certreset">استعادة النص الأصلي</button></p></div></div></div>
+<p class="note sec" id="cnum">${certNote(n)}</p><div id="certs" style="overflow:hidden"><div style="width:${CW}px;transform-origin:top right;display:grid;gap:14px">${certHTML(i)}</div></div>`}
+const certNote=n=>n?`معاينة: ${n} ${n>2&&n<11?'شهادات':'شهادة'}، شهادة لكل اسم في صفحة A4 أفقية.`:'لا توجد أسماء بعد. أضيفي اسم المنفّذة وفريق العمل في بطاقة المبادرة، أو اكتبي الأسماء هنا.';
+function certRefresh(i){const n=certList(i).length,w=$('#certs>div'),t=$('#cnum');if(w)w.innerHTML=certHTML(i);if(t)t.textContent=certNote(n);
+ $$('[data-a=certpdf],[data-a=certprint],[data-a=certword]').forEach(b=>{b.disabled=!n;if(b.dataset.a==='certpdf'){b.textContent='تنزيل الشهادات PDF ('+n+')';delete b.dataset.l}});fitCerts()}
 
 /* ---------- approved model: «تقرير تنفيذ برنامج» ---------- */
 const AN=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
@@ -835,8 +876,10 @@ delmt:async d=>{const i=byId(S.cur);if(!await ask('حذف هذه الأداة؟'
 aisave:async(d,b)=>{const c={provider:$('#ai_p').value,key:$('#ai_k').value.trim(),model:$('#ai_m').value.trim()};if(!c.key){toast('الصقي المفتاح');return}LOC.setCfg(c);SMP=await cu('sample');busy(b,true);$('#ai_st').textContent='… جارٍ التجربة';try{await LOC.test();$('#ai_st').textContent='✓ مفعّل ويعمل';toast('تم تفعيل الذكاء الاصطناعي')}catch(e){$('#ai_st').textContent='✗ '+(e.message||'تعذرت التجربة')}busy(b,false)},
 aidel:()=>{LOC.setCfg({});SMP=null;toast('حُذف المفتاح');render()},
 certs:()=>go('certs'),
-certpdf:(d,b)=>{const i=byId(S.cur),el=document.createElement('div');el.innerHTML=certHTML(i);toPDF(el,'شهادات شكر - '+String(i.name).replace(/[\\/:*?"<>|#&']/g,'').slice(0,60),b,true)},
-certword:()=>{const i=byId(S.cur);saveFile('شهادات شكر - '+String(i.name).replace(/[\\/:*?"<>|#&']/g,'').slice(0,60)+'.doc',wordBlob('<style>@page{size:landscape}</style>'+certHTML(i)))},
+certpdf:(d,b)=>certPDF(byId(S.cur),b),
+certprint:()=>certPrint(byId(S.cur)),
+certword:()=>{const i=byId(S.cur);saveFile(certFile(i)+'.doc',wordBlob(certWordHTML(i)))},
+certnames:()=>{const i=byId(S.cur),c=certCfg(i);c.names=c.lastAuto;saveIni(i);render();toast('حُدّثت الأسماء من بيانات المبادرة')},
 certreset:()=>{const i=byId(S.cur);i.certs.text=CDEF;saveIni(i);render()},
 savetool:()=>{const m=S.mt,i=byId(m.ini);if(!i)return;(i.mtools=i.mtools||[]).push({...m.gen,type:m.type,d:nowISO()});logI(i,'حفظ أداة قياس: '+m.gen.title);saveIni(i);toast('حُفظت الأداة في المبادرة')},
 exptool:()=>saveFile((S.mt.gen.title||'أداة قياس')+'.doc',wordBlob(orgHead(S.mt.gen.title)+toolHTML(S.mt.gen).replace(/<h2>.*?<\/h2>/,''))),
@@ -918,7 +961,7 @@ document.addEventListener('change',async e=>{const el=e.target,d=el.dataset;
   if(d.k==='pct'&&+el.value>=100&&t.status!=='مكتملة'){t.status='مكتملة';if(!t.done)t.done=today();render()}
   saveIni(i);const c=$('#ts-'+t.id);if(c)c.innerHTML=stTag(tStat(t));const p=prog(i);$('#pv').textContent=p==null?'—':p+'%'}
  else if(d.rm){const i=byId(S.cur);if(i){i.repModel=el.value;saveIni(i)}}
- else if(d.ce){const i=byId(S.cur);if(!i)return;certCfg(i)[d.ce]=el.value;saveIni(i);const w=$('#certs>div');if(w)w.innerHTML=certHTML(i)}
+ else if(d.ce){const i=byId(S.cur);if(!i)return;certCfg(i)[d.ce]=el.value;saveIni(i);certRefresh(i)}
  else if(d.ev){const i=byId(S.cur),e=i&&i.evid.find(x=>x.id===d.ev);if(e){e.stage=el.value;saveIni(i);render()}}
  else if(d.cf){const i=byId(S.cur),f=F.find(x=>x[0]===d.cf);if(!i||!f)return;let v=el.value;if(f[2]==='number')v=num(v)??'';if(f[2]==='url'&&v&&!/^https:\/\//.test(v)){toast('الرابط يجب أن يبدأ بـ https://');return}i[d.cf]=typeof v==='string'?v.trim():v;logI(i,'تعديل: '+f[1]);saveIni(i);if(d.cf==='name'||d.cf==='status'||d.cf==='domain'||d.cf==='start'||d.cf==='end')render()}
  else if(d.x){const i=byId(S.cur),x=i&&i.inds.find(y=>y.id===d.x);if(!x)return;x[d.k]=el.value;saveIni(i);const c=$('#ic-'+x.id);if(c)c.innerHTML=calcCell(x)}
