@@ -1,0 +1,47 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>PDF test</title>
+<style>body{font-family:Tahoma,sans-serif;margin:8px}#log{font:13px monospace;white-space:pre-wrap;direction:ltr;text-align:left}canvas.pg{display:block;border:1px solid #999;margin:6px 0}</style></head>
+<body><div id="log">starting…</div><div id="out"></div>
+<iframe id="f" src="index.html" style="width:1100px;height:300px"></iframe>
+<script>
+const Q=new URLSearchParams(location.search),MODE=Q.get('m')||'real',ONLY=Q.get('t'),SHOW=Q.get('show');
+const log=s=>{document.getElementById('log').textContent+='\n'+s};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const ORG={school:'المتوسطة الأولى بالرياض',entity:'وزارة التعليم',region:'الإدارة العامة للتعليم بمنطقة الرياض',country:'المملكة العربية السعودية',officer:'نورة بنت سعد القحطاني',title:'وكيلة شؤون الطالبات',manager:'هند بنت محمد الشهري',year:'1447هـ',term:'الفصل الدراسي الثاني'};
+const T='تهدف المبادرة إلى تعزيز الانضباط المدرسي، ورفع نسبة الحضور المبكر (قبل السابعة صباحاً) لدى الطالبات بنسبة 15% خلال الفصل الدراسي؛ وذلك من خلال برامج توعوية، وحوافز تشجيعية، ومتابعة يومية مع أولياء الأمور.';
+function ini(){return{id:'t1',name:'مبادرة «صباحي منضبط» لتعزيز الحضور المبكر',domain:'سلوكي وانضباط',status:'قيد التنفيذ',problem:T,needEvidence:'سجلات الحضور في نظام نور للفصل الأول، واستبانة رأي المعلمات.',goal:T,objectives:'رفع نسبة الحضور المبكر إلى 90%.\nخفض حالات التأخر الصباحي بنسبة 40%.\nإشراك أولياء الأمور في المتابعة الأسبوعية.',strategic:'رؤية المملكة 2030، وبرنامج تنمية القدرات البشرية.',target:'طالبات الصف الأول والثاني المتوسط',beneficiaries:180,expected:200,supervisor:'هند بنت محمد الشهري',team:'أ. سارة العتيبي\nأ. منى الدوسري\nأ. ريم الحربي',executor:'نورة بنت سعد القحطاني',executorRole:'وكيلة شؤون الطالبات',place:'ساحة المدرسة والفصول',partners:'مجلس الأمهات، ومكتب التعليم',hours:12,start:'2026-09-01',end:'2026-12-30',rationale:T,kpis:'نسبة الحضور المبكر، وعدد حالات التأخر.',success:'تحقيق 90% حضوراً مبكراً.',evalTools:'سجل متابعة يومي، واستبانة قبلية وبعدية.',outcomes:T,risks:'ضعف تفاعل بعض الأسر، والحل: رسائل تذكير أسبوعية.',hr:'فريق من 4 معلمات',fin:'لا يوجد',tech:'نظام نور، ومنصة مدرستي',tools:'لوحة الشرف، وبطاقات التميز',
+tasks:[{id:'a',phase:'التخطيط',title:'تحليل سجلات الحضور للفصل الأول',owner:'أ. سارة العتيبي',start:'2026-09-01',due:'2026-09-10',done:'2026-09-09',status:'مكتملة',pct:100},{id:'b',phase:'التنفيذ',title:'إطلاق حملة «صباحي منضبط» التوعوية في الإذاعة المدرسية',owner:'أ. منى الدوسري',start:'2026-09-15',due:'2026-10-15',status:'قيد التنفيذ',pct:60},{id:'c',phase:'التقييم',title:'تطبيق الاستبانة البعدية وتحليل النتائج',owner:'أ. ريم الحربي',start:'2026-12-01',due:'2026-12-20',status:'لم تبدأ',pct:0}],
+inds:[{id:'x',name:'نسبة الحضور المبكر',unit:'%',dir:'up',pre:'72',post:'88',target:'90'},{id:'y',name:'عدد حالات التأخر الأسبوعية',unit:'حالة',dir:'down',pre:'45',post:'20',target:'25'}],
+evid:[{id:'e1',title:'صور الإذاعة المدرسية للحملة',type:'صورة',stage:'التنفيذ',date:'2026-09-20'},{id:'e2',title:'محضر اجتماع فريق العمل (الأول)',type:'محضر اجتماع',stage:'التخطيط',date:'2026-09-05'}],
+narr:{},impact:{analysis:T},mtools:[{title:'استبانة رأي الطالبات في الانضباط',type:'استبانة قبلية وبعدية',intro:T,sections:[{title:'المحور الأول: الالتزام بالحضور',indicator:'نسبة الحضور المبكر',items:[{q:'أحرص على الوصول إلى المدرسة قبل بداية الطابور الصباحي.',options:['دائماً','أحياناً','نادراً']},{q:'أعرف أثر التأخر الصباحي على تحصيلي الدراسي.',options:['موافقة','محايدة','غير موافقة']}]}],scoring:'تُعطى الاستجابات (3، 2، 1) وتُحسب المتوسطات لكل محور.'}],log:[],created:'2026-09-01',updated:'2026-12-01'}}
+// gap metric: count wide blank-column runs per text line band
+function gaps(cv){const W=cv.width,H=cv.height,d=cv.getContext('2d').getImageData(0,0,W,H).data,dark=(x,y)=>{const k=(y*W+x)*4;return d[k]+d[k+1]+d[k+2]<330};
+ const rows=[];for(let y=0;y<H;y++){let c=0;for(let x=0;x<W;x+=2)if(dark(x,y)){c++;if(c>1)break}rows.push(c>1)}
+ let n=0,bands=0;for(let y=0;y<H;){if(!rows[y]){y++;continue}let e=y;while(e<H&&rows[e])e++;const h=e-y;if(h>=14&&h<=80){bands++;const col=[];for(let x=0;x<W;x++){let c=0;for(let yy=y;yy<e;yy++)if(dark(x,yy)){c=1;break}col.push(c)}
+  const min=Math.max(4,Math.round(h*.18));let first=col.indexOf(1),last=col.lastIndexOf(1),run=0;for(let x=first;x<=last;x++){if(!col[x])run++;else{if(run>=min)n++;run=0}}}y=e}return{gaps:n,bands}}
+async function main(){
+ const f=document.getElementById('f');await new Promise(r=>f.complete||f.contentDocument?.readyState==='complete'?r():f.onload=r);
+ const w=f.contentWindow;for(let k=0;k<100&&!w.eval('S.mode');k++)await sleep(100);
+ w.eval('S').org=ORG;const I=w.norm(ini());w.eval('S').inis=[I];w.eval('S').cur=I.id;
+ try{await w.document.fonts.load('400 16px "IBM Plex Sans Arabic"','عربي');}catch(e){}
+ log('mode='+w.eval('S.mode')+' fonts='+[...w.document.fonts].filter(x=>x.status==='loaded').length+' MODE='+MODE);
+ if(MODE==='fo')w.eval("toPDF="+w.toPDF.toString().replace('useCORS:true','useCORS:true,foreignObjectRendering:true'));
+ if(MODE==='rtl'){const C=w.CanvasRenderingContext2D.prototype,of=C.fillText,R=/[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;C.fillText=function(t,x,y,m){if(R.test(t)&&this.direction!=='rtl'){const d=this.direction,a=this.textAlign;this.direction='rtl';this.textAlign='left';m==null?of.call(this,t,x,y):of.call(this,t,x,y,m);this.direction=d;this.textAlign=a}else of.apply(this,arguments)}}
+ const RT=w.eval('RT'),items=Object.keys(RT).map(t=>[t,()=>w.repHTML(t,I)]);
+ items.push(['tpl',()=>{const t=w.eval('TPL')[1];return w.tplHTML(t[0],t[1])}]);
+ items.push(['tool',()=>w.orgHead(I.mtools[0].title)+w.toolHTML(I.mtools[0]).replace(/<h2>.*?<\/h2>/,'')]);
+ items.push(['cert',null]);
+ const L=w.pdfjsLib;if(!L.GlobalWorkerOptions.workerSrc)L.GlobalWorkerOptions.workerSrc=w.URL.createObjectURL(new w.Blob([w.document.getElementById('pdfw').textContent],{type:'text/javascript'}));
+ const res=[];
+ for(const [t,h] of items){if(ONLY&&ONLY!==t)continue;
+  let blob=null;w.saveFile=async(n,b)=>{blob=b};w.toast=m=>log('toast '+t+': '+m);
+  const t0=performance.now();
+  try{if(t==='cert'){await w.certPDF(I,null)}else{const el=w.document.createElement('div');el.innerHTML=h();await w.toPDF(el,t,null,false)}}catch(e){log('ERR '+t+' '+e)}
+  if(!blob){res.push(t+': NO PDF');continue}
+  const pdf=await L.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;let G=0,B=0;
+  for(let p=1;p<=pdf.numPages;p++){const pg=await pdf.getPage(p),vp=pg.getViewport({scale:1.6}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;cv.className='pg';cv.id=t+'-'+p;
+   await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;const g=gaps(cv);G+=g.gaps;B+=g.bands;if(SHOW&&(SHOW===t||SHOW==='all'))document.getElementById('out').appendChild(cv)}
+  let txt='';try{const tc=await (await pdf.getPage(1)).getTextContent();txt=tc.items.length}catch(e){}
+  res.push(`${t}: pages=${pdf.numPages} bands=${B} gaps=${G} g/b=${(G/Math.max(1,B)).toFixed(2)} kb=${Math.round(blob.size/1024)} ms=${Math.round(performance.now()-t0)} textItems=${txt}`)}
+ log(res.join('\n'));log('DONE')}
+main().catch(e=>log('FATAL '+e.stack));
+</script></body></html>
