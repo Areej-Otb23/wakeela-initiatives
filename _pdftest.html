@@ -1,7 +1,7 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>PDF test</title>
 <style>body{font-family:Tahoma,sans-serif;margin:8px}#log{font:13px monospace;white-space:pre-wrap;direction:ltr;text-align:left}canvas.pg{display:block;border:1px solid #999;margin:6px 0}</style></head>
 <body><div id="log">starting…</div><div id="out"></div>
-<iframe id="f" src="index.html" style="width:1100px;height:300px"></iframe>
+<iframe id="f" style="width:1100px;height:300px"></iframe>
 <script>
 const Q=new URLSearchParams(location.search),MODE=Q.get('m')||'real',ONLY=Q.get('t'),SHOW=Q.get('show');
 const log=s=>{document.getElementById('log').textContent+='\n'+s};
@@ -19,7 +19,7 @@ function gaps(cv){const W=cv.width,H=cv.height,d=cv.getContext('2d').getImageDat
  let n=0,bands=0;for(let y=0;y<H;){if(!rows[y]){y++;continue}let e=y;while(e<H&&rows[e])e++;const h=e-y;if(h>=14&&h<=80){bands++;const col=[];for(let x=0;x<W;x++){let c=0;for(let yy=y;yy<e;yy++)if(dark(x,yy)){c=1;break}col.push(c)}
   const min=Math.max(4,Math.round(h*.18));let first=col.indexOf(1),last=col.lastIndexOf(1),run=0;for(let x=first;x<=last;x++){if(!col[x])run++;else{if(run>=min)n++;run=0}}}y=e}return{gaps:n,bands}}
 async function main(){
- const f=document.getElementById('f');const w=f.contentWindow,ok=()=>{try{if(!w.__ev&&w.document&&w.document.readyState==='complete'&&w.repHTML){const sc=w.document.createElement('script');sc.textContent='window.__ev=s=>eval(s)';w.document.body.appendChild(sc)}return !!(w.__ev&&w.__ev('S.mode'))}catch(e){return false}};for(let k=0;k<300&&!ok();k++)await sleep(100);await sleep(500);
+ const f=document.getElementById('f');let src=await (await fetch('index.html',{cache:'no-store'})).text();const k=src.lastIndexOf('fromHash();init();');src=src.slice(0,k)+'window.__ev=s=>eval(s);'+src.slice(k);f.srcdoc=src;await sleep(300);const w=f.contentWindow,ok=()=>{try{return !!(w.__ev&&w.__ev('S.mode'))}catch(e){return false}};for(let k=0;k<300&&!ok();k++)await sleep(100);await sleep(500);
  w.__ev('S').org=ORG;const I=w.__ev('norm')(ini());w.__ev('S').inis=[I];w.__ev('S').cur=I.id;
  try{await w.document.fonts.load('400 16px "IBM Plex Sans Arabic"','عربي');}catch(e){}
  log('mode='+w.__ev('S.mode')+' fonts='+[...w.document.fonts].filter(x=>x.status==='loaded').length+' MODE='+MODE);
@@ -32,7 +32,7 @@ async function main(){
  const L=w.pdfjsLib;if(!L.GlobalWorkerOptions.workerSrc)L.GlobalWorkerOptions.workerSrc=w.URL.createObjectURL(new w.Blob([w.document.getElementById('pdfw').textContent],{type:'text/javascript'}));
  const res=[];
  for(const [t,h] of items){if(ONLY&&ONLY!==t)continue;
-  let blob=null;w.saveFile=async(n,b)=>{blob=b};w.toast=m=>log('toast '+t+': '+m);
+  let blob=null;window.__cap=(n,b)=>{blob=b};w.__ev("saveFile=async(n,b)=>parent.__cap(n,b);toast=m=>parent.__cap2(m)");window.__cap2=m=>log('toast '+t+': '+m);
   const t0=performance.now();
   try{if(t==='cert'){await w.certPDF(I,null)}else{const el=w.document.createElement('div');el.innerHTML=h();await w.toPDF(el,t,null,false)}}catch(e){log('ERR '+t+' '+e)}
   if(!blob){res.push(t+': NO PDF');continue}
