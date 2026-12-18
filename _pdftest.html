@@ -19,14 +19,14 @@ function gaps(cv){const W=cv.width,H=cv.height,d=cv.getContext('2d').getImageDat
  let n=0,bands=0;for(let y=0;y<H;){if(!rows[y]){y++;continue}let e=y;while(e<H&&rows[e])e++;const h=e-y;if(h>=14&&h<=80){bands++;const col=[];for(let x=0;x<W;x++){let c=0;for(let yy=y;yy<e;yy++)if(dark(x,yy)){c=1;break}col.push(c)}
   const min=Math.max(4,Math.round(h*.18));let first=col.indexOf(1),last=col.lastIndexOf(1),run=0;for(let x=first;x<=last;x++){if(!col[x])run++;else{if(run>=min)n++;run=0}}}y=e}return{gaps:n,bands}}
 async function main(){
- const f=document.getElementById('f');const w=f.contentWindow,ok=()=>{try{return !!w.eval('S.mode')}catch(e){return false}};for(let k=0;k<300&&!ok();k++)await sleep(100);await sleep(500);
- w.eval('S').org=ORG;const I=w.norm(ini());w.eval('S').inis=[I];w.eval('S').cur=I.id;
+ const f=document.getElementById('f');const w=f.contentWindow,ok=()=>{try{if(!w.__ev&&w.document&&w.document.body&&w.norm){const sc=w.document.createElement('script');sc.textContent='window.__ev=s=>eval(s)';w.document.body.appendChild(sc)}return !!(w.__ev&&w.__ev('S.mode'))}catch(e){return false}};for(let k=0;k<300&&!ok();k++)await sleep(100);await sleep(500);
+ w.__ev('S').org=ORG;const I=w.norm(ini());w.__ev('S').inis=[I];w.__ev('S').cur=I.id;
  try{await w.document.fonts.load('400 16px "IBM Plex Sans Arabic"','عربي');}catch(e){}
- log('mode='+w.eval('S.mode')+' fonts='+[...w.document.fonts].filter(x=>x.status==='loaded').length+' MODE='+MODE);
- if(MODE==='fo')w.eval("toPDF="+w.toPDF.toString().replace('useCORS:true','useCORS:true,foreignObjectRendering:true'));
+ log('mode='+w.__ev('S.mode')+' fonts='+[...w.document.fonts].filter(x=>x.status==='loaded').length+' MODE='+MODE);
+ if(MODE==='fo')w.__ev("toPDF="+w.toPDF.toString().replace('useCORS:true','useCORS:true,foreignObjectRendering:true'));
  if(MODE==='rtl'){const C=w.CanvasRenderingContext2D.prototype,of=C.fillText,R=/[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;C.fillText=function(t,x,y,m){if(R.test(t)&&this.direction!=='rtl'){const d=this.direction,a=this.textAlign;this.direction='rtl';this.textAlign='left';m==null?of.call(this,t,x,y):of.call(this,t,x,y,m);this.direction=d;this.textAlign=a}else of.apply(this,arguments)}}
- const RT=w.eval('RT'),items=Object.keys(RT).map(t=>[t,()=>w.repHTML(t,I)]);
- items.push(['tpl',()=>{const t=w.eval('TPL')[1];return w.tplHTML(t[0],t[1])}]);
+ const RT=w.__ev('RT'),items=Object.keys(RT).map(t=>[t,()=>w.repHTML(t,I)]);
+ items.push(['tpl',()=>{const t=w.__ev('TPL')[1];return w.tplHTML(t[0],t[1])}]);
  items.push(['tool',()=>w.orgHead(I.mtools[0].title)+w.toolHTML(I.mtools[0]).replace(/<h2>.*?<\/h2>/,'')]);
  items.push(['cert',null]);
  const L=w.pdfjsLib;if(!L.GlobalWorkerOptions.workerSrc)L.GlobalWorkerOptions.workerSrc=w.URL.createObjectURL(new w.Blob([w.document.getElementById('pdfw').textContent],{type:'text/javascript'}));
