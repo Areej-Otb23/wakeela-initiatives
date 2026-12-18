@@ -25,6 +25,10 @@ async function main(){
  log('mode='+w.__ev('S.mode')+' fonts='+[...w.document.fonts].filter(x=>x.status==='loaded').length+' MODE='+MODE);
  if(MODE==='fo')w.__ev("toPDF="+w.toPDF.toString().replace('useCORS:true','useCORS:true,foreignObjectRendering:true'));
  if(MODE==='rtl'){const C=w.CanvasRenderingContext2D.prototype,of=C.fillText,R=/[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;C.fillText=function(t,x,y,m){if(R.test(t)&&this.direction!=='rtl'){const d=this.direction,a=this.textAlign;this.direction='rtl';this.textAlign='left';m==null?of.call(this,t,x,y):of.call(this,t,x,y,m);this.direction=d;this.textAlign=a}else of.apply(this,arguments)}}
+ if(Q.get('dbg')){const h=w.repHTML('card',I);log('htmlLen='+h.length+' H2P='+typeof w.html2pdf);const el=w.document.createElement('div');el.className='paper';el.style.width='794px';el.innerHTML=h;w.document.body.prepend(el);
+  try{const cv=await w.html2pdf().set({html2canvas:{scale:1,backgroundColor:'#fff'}}).from(el).toCanvas().get('canvas');log('canvas '+cv.width+'x'+cv.height);const im=new Image();im.src=cv.toDataURL();im.style.cssText='border:2px solid red;width:600px';document.getElementById('out').appendChild(im)}catch(e){log('dbgERR '+e)}
+  const el2=w.document.createElement('div');el2.innerHTML=h;try{const cv=await w.html2pdf().set({html2canvas:{scale:1}}).from(el2).toCanvas().get('canvas');log('canvas2 '+cv.width+'x'+cv.height)}catch(e){log('dbgERR2 '+e)}
+  log('DONE');return}
  const RT=w.__ev('RT'),items=Object.keys(RT).map(t=>[t,()=>w.repHTML(t,I)]);
  items.push(['tpl',()=>{const t=w.__ev('TPL')[1];return w.tplHTML(t[0],t[1])}]);
  items.push(['tool',()=>w.orgHead(I.mtools[0].title)+w.toolHTML(I.mtools[0]).replace(/<h2>.*?<\/h2>/,'')]);
