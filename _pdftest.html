@@ -1,7 +1,7 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>PDF test</title>
 <style>body{font-family:Tahoma,sans-serif;margin:8px}#log{font:13px monospace;white-space:pre-wrap;direction:ltr;text-align:left}canvas.pg{display:block;border:1px solid #999;margin:6px 0}</style></head>
 <body><div id="log">starting…</div><div id="out"></div>
-<iframe id="f" style="width:1100px;height:300px"></iframe>
+<iframe id="f" style="width:1100px;height:900px"></iframe>
 <script>
 const Q=new URLSearchParams(location.search),MODE=Q.get('m')||'real',ONLY=Q.get('t'),SHOW=Q.get('show');
 const log=s=>{document.getElementById('log').textContent+='\n'+s};
@@ -34,7 +34,7 @@ async function main(){
  for(const [t,h] of items){if(ONLY&&ONLY!==t)continue;
   let blob=null;window.__cap=(n,b)=>{blob=b};w.__ev("saveFile=async(n,b)=>parent.__cap(n,b);toast=m=>parent.__cap2(m)");window.__cap2=m=>log('toast '+t+': '+m);
   const t0=performance.now();
-  try{if(t==='cert'){await w.certPDF(I,null)}else{const el=w.document.createElement('div');el.innerHTML=h();await w.__ev('toPDF')(el,t,null,false)}}catch(e){log('ERR '+t+' '+e)}
+  try{if(t==='cert'){await w.__ev('certPDF')(I,null)}else{const el=w.document.createElement('div');el.innerHTML=h();await w.__ev('toPDF')(el,t,null,false)}}catch(e){log('ERR '+t+' '+e)}
   if(!blob){res.push(t+': NO PDF');continue}
   const pdf=await L.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;let G=0,B=0;
   for(let p=1;p<=pdf.numPages;p++){const pg=await pdf.getPage(p),vp=pg.getViewport({scale:1.6}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;cv.className='pg';cv.id=t+'-'+p;
