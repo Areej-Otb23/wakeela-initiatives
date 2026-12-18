@@ -19,7 +19,7 @@ function gaps(cv){const W=cv.width,H=cv.height,d=cv.getContext('2d').getImageDat
  let n=0,bands=0;for(let y=0;y<H;){if(!rows[y]){y++;continue}let e=y;while(e<H&&rows[e])e++;const h=e-y;if(h>=14&&h<=80){bands++;const col=[];for(let x=0;x<W;x++){let c=0;for(let yy=y;yy<e;yy++)if(dark(x,yy)){c=1;break}col.push(c)}
   const min=Math.max(4,Math.round(h*.18));let first=col.indexOf(1),last=col.lastIndexOf(1),run=0;for(let x=first;x<=last;x++){if(!col[x])run++;else{if(run>=min)n++;run=0}}}y=e}return{gaps:n,bands}}
 async function main(){
- const f=document.getElementById('f');let src=await (await fetch('index.html',{cache:'no-store'})).text();const k=src.lastIndexOf('fromHash();init();');src=src.slice(0,k)+'window.__ev=s=>eval(s);'+src.slice(k);f.srcdoc=src;await sleep(300);const w=f.contentWindow,ok=()=>{try{return !!(w.__ev&&w.__ev('S.mode'))}catch(e){return false}};for(let k=0;k<300&&!ok();k++)await sleep(100);await sleep(500);
+ const f=document.getElementById('f');let src=await (await fetch(Q.get('src')||'index.html',{cache:'no-store'})).text();const k=src.lastIndexOf('fromHash();init();');src=src.slice(0,k)+'window.__ev=s=>eval(s);'+src.slice(k);f.srcdoc=src;await sleep(300);const w=f.contentWindow,ok=()=>{try{return !!(w.__ev&&w.__ev('S.mode'))}catch(e){return false}};for(let k=0;k<300&&!ok();k++)await sleep(100);await sleep(500);
  w.__ev('S').org=ORG;const I=w.__ev('norm')(ini());w.__ev('S').inis=[I];w.__ev('S').cur=I.id;
  try{await w.document.fonts.load('400 16px "IBM Plex Sans Arabic"','عربي');}catch(e){}
  log('mode='+w.__ev('S.mode')+' fonts='+[...w.document.fonts].filter(x=>x.status==='loaded').length+' MODE='+MODE);
